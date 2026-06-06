@@ -1,0 +1,87 @@
+/* Copyright (c) 2017, The Linux Foundation. All rights reserved.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ */
+/*
+
+*/
+&mdss_mdp {
+	spi_st7789v_cmd: qcom,mdss_spi_st7789v_cmd {
+		qcom,mdss-spi-panel-name = "st7789v command mode spi panel";
+		qcom,mdss-spi-panel-destination = "display_1";
+		zte,lcd-proc-panel-name ="zteTXD(ST7789V)_240*320-2.8Inch";
+		zte,disp_iovdd_en_gpio = <&msm_gpio 52 0>;
+		qcom,cont-splash-enabled;
+		qcom,mdss-spi-panel-controller = <&mdss_spi>;
+		qcom,mdss-spi-panel-framerate = <30>;
+		qcom,mdss-spi-panel-width = <240>;
+		qcom,mdss-spi-panel-height = <320>;
+		qcom,mdss-spi-h-front-porch = <8>;
+		qcom,mdss-spi-h-back-porch = <8>;
+		qcom,mdss-spi-h-pulse-width = <8>;
+		qcom,mdss-spi-v-back-porch = <4>;
+		qcom,mdss-spi-v-front-porch = <4>;
+		qcom,mdss-spi-v-pulse-width = <4>;
+		qcom,mdss-spi-h-left-border = <0>;
+		qcom,mdss-spi-h-right-border = <0>;
+		qcom,mdss-spi-v-top-border = <0>;
+		qcom,mdss-spi-v-bottom-border = <0>;
+		qcom,mdss-spi-bpp = <16>;
+		qcom,mdss-spi-on-command = [78 01 11
+			00 02 36 00
+			00 02 3A 05
+			00 06 B2 0C 0C 00 33 33
+			00 02 B7 75
+			00 02 BB 19
+			00 02 C0 2C
+			00 02 C2 01
+			00 02 C3 1A
+			00 02 C4 20
+			00 02 C6 15
+			00 0F E0 D0 03 0B 14 17 1D 3F 44 4E 0A 13 13 1E 20
+			00 0F E1 D0 03 0B 12 14 1C 3F 44 4E 0B 17 15 1E 21
+			00 02 cc 0A //set cabc pwm frequency to 19.7M
+			00 02 51 00
+			05 02 53 2C
+			05 02 55 02
+			00 01 35
+			00 03 44 00 01
+			20 01 29
+			00 01 2C
+		];
+                qcom,mdss-spi-on-command-2 = [78 01 11
+                        00 02 36 00
+                        00 02 3A 05
+                        00 06 B2 0C 0C 00 33 33
+                        00 02 B7 75
+                        00 02 BB 19
+                        00 02 C0 2C
+                        00 02 C2 01
+                        00 02 C3 1A
+                        00 02 C4 20
+                        00 02 C6 15
+                        00 0F E0 D0 03 0B 14 17 1D 3F 44 4E 0A 13 13 1E 20
+                        00 0F E1 D0 03 0B 12 14 1C 3F 44 4E 0B 17 15 1E 21
+			00 01 35
+			00 03 44 00 01
+                        20 01 29
+                        00 01 2C
+                ];
+		qcom,mdss-spi-off-command = [00 01 34
+				 20 01 28
+				 20 01 10];
+		qcom,mdss-spi-bl-min-level = <2>;
+		qcom,mdss-spi-bl-max-level = <255>;
+		qcom,mdss-spi-bl-pmic-control-type = "bl_ctrl_dcs";
+		qcom,mdss-spi-reset-sequence = <1 20>, <0 1>, <1 20>;
+                qcom,mdss-pan-physical-width-dimension = <43>;
+		qcom,mdss-pan-physical-height-dimension = <57>;
+	};
+};

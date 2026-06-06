@@ -1,0 +1,118 @@
+/* Copyright (c) 2014, The Linux Foundation. All rights reserved.
+*
+* This program is free software; you can redistribute it and/or modify
+* it under the terms of the GNU General Public License version 2 and
+* only version 2 as published by the Free Software Foundation.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*/
+#include "../touch-key-backlight-orion.dtsi"
+
+//zte jiangfeng add for ssb1306b
+&rpm_bus {
+	rpm-regulator-ldoa10 {
+		status = "okay";
+		pm8916_l10: regulator-l10 {
+			regulator-min-microvolt = <2800000>;
+			regulator-max-microvolt = <2800000>;
+			qcom,init-voltage = <2800000>;
+			status = "okay";
+		};
+	};
+};
+//zte jiangfeng add for ssb1306b, end
+
+&soc {
+    	matrix_keypad: matrix_keypad@0 {
+			compatible = "gpio-matrix-keypad";
+			status = "disabled";
+			debounce-delay-ms = <15>;
+			col-scan-delay-us = <2>;
+			row-gpios = <&msm_gpio 95 0x0
+					&msm_gpio 96 0x0
+					&msm_gpio 98 0x0
+					&msm_gpio 111 0x0
+					&msm_gpio 112 0x0
+					&msm_gpio 36 0x0>;	
+			col-gpios = <&msm_gpio 2  0x0                 
+					&msm_gpio 3 0x0
+					&msm_gpio 92 0x0
+					&msm_gpio 32 0x0>;	
+			linux,keymap = <0x000000E4 0x0001000A 0x00020007 0x00030004
+				                 0x0100000B 0x01010009 0x01020006 0x01030003
+				                 0x020000E3 0x02010008 0x02020005 0x02030002
+				                 0x0300000E 0x030100D4 0x03020244 0x030300A9
+				                 0x0400006C 0x04010069 0x04020064 0x0403006A
+				                 0x05000067 0x05010038 0x0502001C  >;          
+		};	
+
+    gpio-modem-leds {
+            compatible = "gpio-modem-leds";
+            status = "okay";
+            pinctrl-names = "default";
+            pinctrl-0 = <&gpio_led_off>;
+            qcom,red-led = <&msm_gpio 26 0>; 
+            qcom,green-led = <&msm_gpio 27 0>; 
+            qcom,trickle_red-led = <&msm_gpio 29 1>; 
+            qcom,blink-on-time = <200>;
+            qcom,blink-off-time = <2000>;
+    };
+
+    zte-buzzer {
+            compatible = "zte-buzzer";
+            status = "okay";
+            pinctrl-names = "default";
+            pinctrl-0 = <&gpio_buzzer_disable &buzzer_clk_conf>;
+            zte,buzzer-en = <&msm_gpio 33 0>; 
+            zte,peroid = <70>;
+	    clocks = <&clock_gcc clk_gcc_camss_gp1_clk>;
+            clock-names = "en_clk";
+    };	
+    zte_alarm_flash {
+            compatible = "gpio-alarm-light";
+            status = "okay";
+            pinctrl-names = "default";
+            pinctrl-0 = <&gpio_alarm_light_off>;
+            right-light {
+                    gpios = <&msm_gpio 95 0>;
+                    label = "right";
+                    linux,default-trigger = "none";
+                    retain-state-suspended;
+            };
+            left-light {
+                    gpios = <&msm_gpio 97 0>;
+                    label = "left";
+                    linux,default-trigger = "none";
+                    retain-state-suspended;
+            };
+    };
+		
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

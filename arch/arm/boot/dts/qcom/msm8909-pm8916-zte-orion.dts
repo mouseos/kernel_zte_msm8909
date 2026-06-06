@@ -1,0 +1,363 @@
+/*
+ * Copyright (c) 2015, The Linux Foundation. All rights reserved.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ */
+
+/dts-v1/;
+
+#include "msm8909-pm8916-qrd-skut.dtsi"
+#include "zte-msm8909-pm8916-orion.dtsi"
+//#include "msm8909-camera-sensor-orion.dtsi"
+//#include "dsi-panel-zte-lead-boe-hx8379c-wvga-video.dtsi"
+//#include "dsi-panel-zte-yushun_nt35512s_boe_4p0_480p_video.dtsi"
+//#include "dsi_panel_zte_lead_st7789v_ctc_2p8_qvga_cmd.dtsi"
+//#include "dsi_panel_zte_yushun_st7789v_hsd_2p8_qvga_cmd.dtsi"
+//#include "dsi_panel_zte_tongxingda_st7789v_ctc_2p8_qvga_cmd.dtsi"
+
+/ {
+	qcom,board-id= <0x1000b 0x00000168>;
+};
+
+&i2c_3 {
+	qcom,actuator@0 {
+			status = "ok";
+		};
+	qcom,led-flash@60 {
+			status = "ok";
+		};
+	qcom,eeprom@6c{
+			status = "ok";
+	};
+};
+
+/ {
+	qrd_batterydata: qcom,battery-data {
+		qcom,rpull-up-kohm = <100>;
+		qcom,vref-batt-therm = <1800000>;
+
+		#include "batterydata-1200mA-BYD-636384930055937500.dtsi"
+	};
+};
+
+// lijiangshuo add for sensor start
+&tlmm_pinmux {
+	ltr559_int_pin {
+		qcom,pins = <&gp 94>;
+		qcom,pin-func = <0>;
+		qcom,num-grp-pins = <1>;
+		    label = "ltr559-irq";
+		    ltr559_default: ltr559_default {
+			drive-strength = <6>;
+			bias-pull-up;
+		};
+		    ltr559_sleep: ltr559_sleep {
+			drive-strength = <2>;
+			bias-pull-down;
+		};
+	};
+	
+	rpr0521_int_pin {
+		qcom,pins = <&gp 94>;
+		qcom,pin-func = <0>;
+		qcom,num-grp-pins = <1>;
+		    label = "rpr0521-irq";
+		    rpr0521_default: rpr0521_default {
+			drive-strength = <6>;
+			bias-pull-up;
+		};
+		    rpr0521_sleep: rpr0521_sleep {
+			drive-strength = <2>;
+			bias-pull-down;
+		};
+	};
+};
+// lijiangshuo add for sensor end
+
+&soc {
+        zte_misc {
+        	compatible = "zte-misc";
+		/* no battery switch for this project */
+		/*
+		    battery_switch {
+                	label = "battery_switch";
+                    gpios = <&pm8916_gpios 2 0x0>;
+                };
+		*/
+        };
+	/*disabled by yangchaofeng
+	zte-hall {
+                compatible = "zte-hall";
+                hall_en{
+                        label = "hall_en";
+                        gpios = <&msm_gpio 58 0x0>;
+                };
+        };*/
+
+        spi@78b9000 {
+                status = "okay";
+                qcom,mdss_spi_client {
+                        reg = <0>;
+                        compatible = "qcom,mdss-spi-client";
+                        label = "MDSS SPI QUP5 CLIENT";
+			dc-gpio = <&msm_gpio 110 0>;
+                        spi-max-frequency = <50000000>;
+                };
+        };
+
+        i2c@78b9000 {
+                status = "disabled";
+		};
+// lijiangshuo add for sensor start
+    i2c@78b5000{ /* BLSP1 QUP1 */
+		liteon@23 {
+			compatible = "liteon,ltr559";
+			reg = <0x23>;
+			pinctrl-names = "default","sleep";
+			pinctrl-0 = <&ltr559_default>;
+			pinctrl-1 = <&ltr559_sleep>;
+			interrupt-parent = <&msm_gpio>;
+			interrupts = <94 0x2002>;
+			vdd-supply = <&pm8916_l17>;
+			vio-supply = <&pm8916_l6>;
+			liteon,intr = <&msm_gpio 94 0x2002>;
+			liteon,highthr = <300>;
+			liteon,lowthr = <200>;
+			liteon,power_on_cal_max_diff = <500>;
+			liteon,call_cal_max_diff = <200>;
+			liteon,power_on_max_ct = <720>;
+			liteon,ps_3cm_delta = <70>;
+			liteon,ps_5cm_delta = <35>;
+		};
+		
+		rpr0521@38 {
+			compatible = "rohm,rpr0521c";
+			reg = <0x38>;
+			pinctrl-names = "default","sleep";
+			pinctrl-0 = <&rpr0521_default>;
+			pinctrl-1 = <&rpr0521_sleep>;
+			interrupt-parent = <&msm_gpio>;
+			interrupts = <94 0x2002>;
+			vdd-supply = <&pm8916_l17>;
+			vio-supply = <&pm8916_l6>;
+			rpr0521c,irq-gpio = <&msm_gpio 94 0x2002>;
+			rpr0521c,prox_th_min = <95>;
+			rpr0521c,prox_th_max = <130>;
+			rpr0521c,power_on_max_ct = <720>;
+			rpr0521c,ps_3cm_delta = <70>;
+			rpr0521c,ps_5cm_delta = <40>;
+			rpr0521c,coefficient = <7420 19368 2827 2287 3612 11328 1164 887 1548 1627 1949 2575>;
+		};
+		
+		lis2ds@1d{
+			compatible = "st,lis2ds";
+			vdd-supply = <&pm8916_l6>;
+			interrupt-parent = <&msm_gpio>;
+			interrupts = <96 0x2002>;
+			reg = <0x1d>;
+			st,axis-map-x = <0>;
+			st,axis-map-y = <1>;
+			st,axis-map-z = <2>;
+			//st,negate-x; 
+			st,negate-y;
+			//st,negate-z;
+		};
+	};
+// lijiangshuo add for sensor end
+};
+
+&mdss_dsi0 {
+         //qcom,dsi-pref-prim-pan = <&dsi_st7789v_qvga_cmd &dsi_yushun_st7789v_qvga_cmd &dsi_tongxingda_st7789v_qvga_cmd>;
+         //qcom,dsi-pref-prim-pan = <&dsi_tianma_otm1284a_tm_5p5_720p_video>;
+         //zte,lcd-conv-chip-enable-gpio = <&msm_gpio 12 1>;
+         //zte,lcd-5v-vsn-enable-gpio = <&msm_gpio 3 1>;
+         //qcom,platform-reset-gpio = <&msm_gpio 25 0>;
+         //zte,lcd-3v-vsp-enable-gpio = <&msm_gpio 12 1>;
+         //zte,convert-chip-reset-gpio = <&msm_gpio 13 1>;
+         /* zte_tzb remove gpio backlight start, 20160322 */
+         #if 0
+         zte,backlight-tem-gpio = <&msm_gpio 0 1>;
+         #endif
+         /* zte_tzb remove gpio backlight end, 20160322 */
+         /* zte_tzb remove hw_id start, 20160322 */
+         #if 0
+         zte,hardware-id-gpio = <&msm_gpio 52 1>;
+         #endif
+         /* zte_tzb remove hw_id end, 20160322 */
+};
+#include "zte_p809a23_spi-panel-st7789v-cmd.dtsi"
+#include "spi-panel-gc9305-qvga-cmd.dtsi"
+
+&mdss_mdp {
+        qcom,mdss-pref-prim-intf = "spi";
+};
+
+&spi_st7789v_cmd {
+};
+
+&pmx_mdss_te {
+        qcom,pin-func = <0>;
+        qcom,num-grp-pins = <1>;
+        qcom,pins = <&gp 24>;
+};
+
+&mdss_spi {
+        qcom,spi-pref-prim-pan = <&spi_st7789v_cmd>;
+        pinctrl-names = "mdss_default", "mdss_sleep";
+        pinctrl-0 = <&mdss_te_active>;
+        pinctrl-1 = <&mdss_te_suspend>;
+
+        qcom,platform-te-gpio = <&msm_gpio 24 0>;
+        qcom,platform-reset-gpio = <&msm_gpio 25 0>;
+	//qcom,platform-spi-dc-gpio = <&msm_gpio 110 0>;
+};
+&spmi_bus {
+
+	qcom,pm8916@0 {
+
+		qcom,charger {
+			status = "ok";
+
+			qcom,vddmax-mv = <4350>;
+			qcom,vddsafe-mv = <4400>;
+			qcom,vinmin-mv = <4500>;
+			qcom,ibatsafe-ma = <750>;
+			qcom,thermal-mitigation = <1000 600 500 0>;
+			qcom,cool-bat-decidegc = <100>;
+			qcom,warm-bat-decidegc = <450>;
+			qcom,cool-bat-mv = <4350>;
+			qcom,warm-bat-mv = <4100>;
+			qcom,ibatmax-warm-ma = <450>;
+			qcom,ibatmax-cool-ma = <360>;
+			qcom,batt-hot-percentage = <25>;  
+			qcom,batt-cold-percentage = <80>; 
+			qcom,tchg-mins = <420>;
+			qcom,resume-soc = <96>;
+			qcom,chg-vadc = <&pm8916_vadc>;
+			qcom,chg-adc_tm = <&pm8916_adc_tm>;
+			qcom,chgr@1000 {
+				reg = <0x1000 0x100>;
+				interrupts =	<0x0 0x10 0x7>,
+						<0x0 0x10 0x6>,
+						<0x0 0x10 0x5>,
+						<0x0 0x10 0x0>;
+				interrupt-names =	"chg-done",
+							"chg-failed",
+							"fast-chg-on",
+							"vbat-det-lo";
+			};
+
+			qcom,bat-if@1200 {
+				reg = <0x1200 0x100>;
+				interrupts =	<0x0 0x12 0x1>,
+						<0x0 0x12 0x0>;
+				interrupt-names =	"bat-temp-ok",
+							"batt-pres";
+			};
+
+			qcom,usb-chgpth@1300 {
+				reg = <0x1300 0x100>;
+				interrupts =	<0 0x13 0x4>,
+						<0 0x13 0x2>,
+						<0 0x13 0x1>;
+				interrupt-names =	"usb-over-temp",
+							"chg-gone",
+							"usbin-valid";
+			};
+
+			qcom,chg-misc@1600 {
+				reg = <0x1600 0x100>;
+			};
+		};
+		qcom,vmbms {
+			status = "ok";
+			//qcom,battery-data = <&qrd_batterydata>;
+
+			qcom,v-cutoff-uv = <3400000>;
+			qcom,max-voltage-uv = <4350000>;
+			qcom,r-conn-mohm = <16>;
+			qcom,shutdown-soc-valid-limit = <100>;
+			qcom,low-soc-calculate-soc-threshold = <15>;
+			qcom,low-voltage-calculate-soc-ms = <1000>;
+			qcom,low-soc-calculate-soc-ms = <5000>;
+			qcom,calculate-soc-ms = <20000>;
+			qcom,volatge-soc-timeout-ms = <60000>;
+			qcom,low-voltage-threshold = <3650000>;
+			qcom,s3-ocv-tolerence-uv = <1200>;
+			qcom,s2-fifo-length = <5>;
+			qcom,low-soc-fifo-length = <2>;
+			qcom,bms-vadc = <&pm8916_vadc>;
+			qcom,bms-adc_tm = <&pm8916_adc_tm>;
+			qcom,pmic-revid = <&pm8916_revid>;
+
+			qcom,force-s3-on-suspend;
+			qcom,force-s2-in-charging;
+			qcom,report-charger-eoc;
+			qcom,resume-soc = <96>;
+			qcom,use-reported-soc;
+
+			qcom,batt-pres-status@1208 {
+				reg = <0x1208 0x1>;
+			};
+
+			qcom,qpnp-chg-pres@1008 {
+				reg = <0x1008 0x1>;
+			};
+
+			qcom,vm-bms@4000 {
+				reg = <0x4000 0x100>;
+				interrupts =	<0x0 0x40 0x0>,
+						<0x0 0x40 0x1>,
+						<0x0 0x40 0x2>,
+						<0x0 0x40 0x3>,
+						<0x0 0x40 0x4>,
+						<0x0 0x40 0x5>;
+
+				interrupt-names = "leave_cv",
+						  "enter_cv",
+						  "good_ocv",
+						  "ocv_thr",
+						  "fifo_update_done",
+						  "fsm_state_change";
+			};
+		};
+        qcom,buzzer@a300 {
+            status = "okay";
+            compatible = "qcom,mpp-buzzer";
+            reg = <0xa300 0x100>;
+            label = "mpp";
+            qcom,led_mpp_4 {
+                label = "mpp";
+                linux,name = "buzzer";
+                linux,default-trigger = "none";
+                qcom,default-state = "off";
+                qcom,max-current = <40>;
+                //qcom,current-setting = <5>;
+                qcom,id = <6>;
+                qcom,source-sel = <8>;
+                qcom,mode-ctrl = <0x10>;
+                qcom,pwm-channel = <0>;
+                qcom,pwm-us = <239>;
+                qcom,vin-ctrl = <0x0>;
+                qcom,mode = "pwm";
+                pwms = <&pm8916_pwm 0 0>;
+                qcom,min-brithtness = <19>;
+            };
+        };
+
+	};
+
+	qcom,pm8916@1 {
+		qcom,vibrator@c000 {
+			qcom,vib-vtg-level-mV = <2700>;
+		};
+	};
+};
+

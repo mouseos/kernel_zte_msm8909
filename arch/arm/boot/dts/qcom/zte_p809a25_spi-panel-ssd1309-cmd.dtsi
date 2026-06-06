@@ -1,0 +1,69 @@
+/* Copyright (c) 2017, The Linux Foundation. All rights reserved.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ */
+
+&mdss_mdp {
+	spi_ssd1309_cmd: qcom,mdss_spi_ssd1309_cmd {
+		qcom,mdss-spi-panel-name = "ssd1309 command mode spi panel";
+		qcom,mdss-spi-panel-destination = "display_1";
+		zte,lcd-proc-panel-name ="zteXL(SSD1309)_128*64-1.54Inch";
+		zte,lcd_12v_sw = <&msm_gpio 12 0>;
+		zte,disp_iovdd_en_gpio = <&msm_gpio 13 0>;
+		zte,lcd_12v_dcdc = <&msm_gpio 34 0>;
+		qcom,cont-splash-enabled;
+		qcom,mdss-spi-panel-controller = <&mdss_spi>;
+		qcom,mdss-spi-panel-framerate = <30>;
+		qcom,mdss-spi-panel-width = <128>;
+		qcom,mdss-spi-panel-height = <64>;
+		qcom,mdss-spi-h-front-porch = <0>;
+		qcom,mdss-spi-h-back-porch = <0>;
+		qcom,mdss-spi-h-pulse-width = <0>;
+		qcom,mdss-spi-v-back-porch = <0>;
+		qcom,mdss-spi-v-front-porch = <0>;
+		qcom,mdss-spi-v-pulse-width = <0>;
+		qcom,mdss-spi-h-left-border = <0>;
+		qcom,mdss-spi-h-right-border = <0>;
+		qcom,mdss-spi-v-top-border = <0>;
+		qcom,mdss-spi-v-bottom-border = <0>;
+		qcom,mdss-spi-bpp = <16>;
+		qcom,mdss-spi-on-command = [00 01 AE
+			00 01 A1
+			00 01 DA
+			00 01 12
+			00 01 C8
+			00 01 A8
+			00 01 3F
+			00 01 D5
+			00 01 70
+			00 01 81
+			00 01 70
+			00 01 D9
+			00 01 22
+			00 01 20
+			00 01 02
+                        00 01 DB
+                        00 01 3C
+                        00 01 AD
+                        00 01 8E
+                        00 01 A4
+			00 01 A6
+			//00 01 AF
+			];
+		qcom,mdss-spi-off-command = [20 01 AE
+					];
+		qcom,mdss-spi-bl-min-level = <1>;
+		qcom,mdss-spi-bl-max-level = <255>;
+		qcom,mdss-spi-bl-pmic-control-type = "bl_ctrl_dcs";
+		qcom,mdss-spi-reset-sequence = <1 20>, <0 1>, <1 20>;
+                qcom,mdss-pan-physical-width-dimension = <35>;
+		qcom,mdss-pan-physical-height-dimension = <17>;
+	};
+};

@@ -1,0 +1,15 @@
+#
+# Misc strange devices
+#
+
+menu "zte sensor"
+
+config CLAMP_SWITCH
+	bool "clamp switch"
+	help
+	Select this option to enable GPIO driver for the clamp IC
+	chip gpio.	
+
+	
+
+endmenu
